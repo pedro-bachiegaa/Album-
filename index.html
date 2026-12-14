@@ -73,6 +73,11 @@ footer span{min-width:96px;text-align:center;font-size:14px}
 .cont{position:absolute;background:var(--papel)}
 .sF,.sV{position:absolute;inset:0}
 .polaroid img,.tira img,.pg.ceu svg,img.lua{cursor:zoom-in}
+#entrar{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:#ffe4eee0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#entrar[hidden]{display:none}
+#entrar div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:340px;background:var(--papel);color:var(--tinta);padding:30px 26px;border-radius:18px;box-shadow:0 14px 40px #6b244833}
+#entrar h2{margin:0;font-family:Fraunces,serif;font-style:italic;font-weight:500;font-size:30px}
+#entrar p{margin:0}
 #zoom{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#150c28f0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #zoom[hidden]{display:none}
 #zq{position:relative;transform-origin:50% 50%;cursor:grab}
@@ -149,6 +154,7 @@ input,textarea,select{font:400 16px "Nunito Sans",system-ui,sans-serif;padding:1
 <footer><button class="leve" id="bAnt" aria-label="Página anterior">←</button><span id="num" aria-live="polite"></span><button class="leve" id="bProx" aria-label="Próxima página">→</button></footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="hz"><circle r="300"/></clipPath></svg>
+<div id="entrar" hidden><div><h2>Nosso álbum</h2><p id="entrarMsg" role="status"></p><button type="button" id="bEntrar">Entrar com Google</button><button type="button" class="leve" id="bOutra">Usar outra conta</button></div></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Ampliar imagem"><div id="zq"></div><p id="zmsg" role="status"></p><button id="zFecha" aria-label="Fechar">Fechar</button><div id="zbar"><button id="zMenos" aria-label="Afastar">−</button><button id="zMais" aria-label="Aproximar">+</button></div></div>
 <dialog id="dNovo"><form id="fNovo">
   <h2>Guardar no álbum</h2>
@@ -176,7 +182,7 @@ input,textarea,select{font:400 16px "Nunito Sans",system-ui,sans-serif;padding:1
   <label class="c">Frase do céu<input id="frase" required maxlength="60"></label>
   <label class="c">Foto da capa<input id="fcapa" type="file" accept="image/*"></label>
   <p class="menor" id="erro2" role="alert"></p>
-  <div class="acoes"><button type="submit">Salvar</button><button type="button" class="leve" data-fechar>Cancelar</button></div>
+  <div class="acoes"><button type="submit">Salvar</button><button type="button" class="leve" data-fechar>Cancelar</button><button type="button" class="leve" id="bSair" hidden>Sair da conta</button></div>
 </form></dialog>
 
 <script src="ceu-dados.js"></script>
@@ -188,7 +194,7 @@ const data=s=>{const [a,m,d]=String(s).split('-').map(Number);return new Date(a,
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const hoje=()=>data(iso(new Date()));
 const longa=s=>data(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
-const src=f=>/^data:image\//.test(f||'')?f:/^[A-Za-z0-9_-]{16,64}$/.test(f||'')?'/_blob/'+f:'';
+const src=f=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f||'')?f:/^[A-Za-z0-9_-]{16,64}$/.test(f||'')?'/_blob/'+f:'';
 const ler=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
@@ -225,6 +231,46 @@ async function lojaNuvem(db){
     if(!s.metadata.fromCache){clearTimeout(t);$('aviso').textContent=podeEscrever?'':'Você pode ver o álbum, mas não adicionar.'}
     itens=s.docs.map(d=>({...d.data(),id:d.id}));desenhar()},falhou);
   return {put:(id,v)=>db.doc('itens/'+id).set(v),del:id=>db.doc('itens/'+id).delete(),salvarCfg:v=>db.doc('config/casal').set(v)};
+}
+
+/* ---------- site próprio: Firebase, com login do Google ---------- */
+// estes dados só identificam o projeto; quem protege o álbum são as regras do Realtime Database
+const FIREBASE={apiKey:'AIzaSyAfZu17yeG2CcYaQZiiHe_TJtVS_XeTDYE',authDomain:'album-92ed6.firebaseapp.com',databaseURL:'https://album-92ed6-default-rtdb.firebaseio.com',projectId:'album-92ed6',appId:'1:28556889163:web:4dcb0fe53016f9227011ce'};
+const SDK='https://www.gstatic.com/firebasejs/12.6.0/';
+async function lojaFirebase(){
+  const tela=(msg,{entrar=false,outra=false}={})=>{$('entrar').hidden=false;$('entrarMsg').textContent=msg;$('bEntrar').hidden=!entrar;$('bOutra').hidden=!outra};
+  tela('Abrindo o álbum…');
+  let app,auth,rtdb;
+  try{[app,auth,rtdb]=await Promise.all(['app','auth','database'].map(n=>import(SDK+'firebase-'+n+'.js')))}
+  catch{tela('Não consegui abrir o álbum. Confira a internet e recarregue a página.');return new Promise(()=>{})}
+  const projeto=app.initializeApp(FIREBASE), conta=auth.getAuth(projeto), bd=rtdb.getDatabase(projeto);
+  const google=new auth.GoogleAuthProvider();google.setCustomParameters({prompt:'select_account'});
+  $('bOutra').onclick=$('bSair').onclick=async()=>{await auth.signOut(conta);location.reload()};
+  $('bEntrar').onclick=async()=>{
+    try{await auth.signInWithPopup(conta,google)}
+    catch(e){
+      if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+      tela({'auth/unauthorized-domain':'Falta autorizar este site no Firebase: Authentication → Configurações → Domínios autorizados.',
+        'auth/operation-not-allowed':'Falta ativar o login com Google no Firebase.',
+        'auth/popup-blocked':'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.'}[e.code]
+        ||'Não deu para entrar. Se abriu pelo WhatsApp ou Instagram, abra no Chrome ou no Safari.',{entrar:true});
+    }
+  };
+  return new Promise(pronto=>{
+    let parar=null;
+    auth.onAuthStateChanged(conta,u=>{
+      parar?.();parar=null;
+      if(!u){tela('Entre com a sua conta Google para ver as nossas memórias.',{entrar:true});return}
+      tela('Abrindo o álbum…');
+      parar=rtdb.onValue(rtdb.ref(bd,'album'),s=>{
+        const v=s.val()||{};
+        cfg=v.config?{...PADRAO,exemplo:false,...v.config}:PADRAO;
+        itens=Object.entries(v.itens||{}).map(([id,x])=>({...x,id}));
+        $('entrar').hidden=true;$('bSair').hidden=false;$('aviso').textContent='';desenhar();
+        pronto({put:(id,x)=>rtdb.set(rtdb.ref(bd,'album/itens/'+id),x),del:id=>rtdb.remove(rtdb.ref(bd,'album/itens/'+id)),salvarCfg:x=>rtdb.set(rtdb.ref(bd,'album/config'),x)});
+      },()=>tela(`A conta ${u.email} não tem acesso a este álbum.`,{outra:true}));
+    });
+  });
 }
 
 /* ---------- foto: reduz antes de guardar ---------- */
@@ -651,7 +697,7 @@ $('livro').addEventListener('click',e=>{
 /* ---------- ações ---------- */
 const tentar=async f=>{try{await f()}catch{$('aviso').textContent='Não deu para salvar. Tente de novo.'}};
 $('bAnt').onclick=()=>ir(-1);$('bProx').onclick=()=>ir(1);
-addEventListener('keydown',e=>{if(!$('zoom').hidden){zTecla(e);return}if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowLeft')ir(-1);if(e.key==='ArrowRight')ir(1)});
+addEventListener('keydown',e=>{if(!$('zoom').hidden){zTecla(e);return}if(document.querySelector('dialog[open]')||!$('entrar').hidden)return;if(e.key==='ArrowLeft')ir(-1);if(e.key==='ArrowRight')ir(1)});
 const cena=$('cena'), controle='button,input,select,textarea,a,label';
 cena.addEventListener('click',e=>{if(semClique){e.stopPropagation();e.preventDefault()}},true);
 cena.addEventListener('pointerdown',e=>{
@@ -753,7 +799,8 @@ botoes(false);desenhar();
     podeEscrever=(await user?.can('data.write'))!==false;
     envia=await window.claude.use('assets');
     loja=await lojaNuvem(db);
-  }else loja=await lojaLocal();
+  }else if(!window.claude&&location.protocol.startsWith('http'))loja=await lojaFirebase();
+  else loja=await lojaLocal();
   botoes(podeEscrever);desenhar();
 })();
 }
