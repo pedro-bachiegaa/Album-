@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nosso Álbum de Memórias</title>
+<meta name="claude:search" content="Álbum virtual de casal em forma de livro que se folheia. Dá para guardar memórias com foto, cartinhas com data para abrir e planos a dois, ver há quanto tempo estão juntos e a lua da data de início. Visual de scrapbook em rosa e tons pastel, com polaroides e fita adesiva.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE ocasião, carinhoso
+   IDEA um álbum de scrapbook encadernado em tecido, aberto sobre a mesa
+   PICTURE o próprio livro: polaroides, fita, lua, tira de cabine
+   COLOUR rosa claro e pastéis: lilás, menta e amarelo manteiga
+   TYPE Fraunces + Nunito Sans, Caveat para o que é escrito à mão */
+:root{color-scheme:light;--capa:#f9bfd3;--papel:#fffafc;--tinta:#5a2a42;--suave:#8a5a70;--fita:#fde7a1;--rosa:#b83e6f;--menta:#c9eedd;--lilas:#e2d6fa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(160deg,#ffe4ee,#f1e6fd 55%,#e4f6ef);color:var(--tinta);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+.mao{font-family:Caveat,cursive;font-size:23px;line-height:1.2}
+button{font:700 15px "Nunito Sans",system-ui,sans-serif;min-height:44px;border-radius:999px;border:0;padding:0 18px;background:var(--rosa);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+button.leve{background:transparent;color:inherit;border:1.5px solid currentColor}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;color:var(--tinta)}
+header b{font-family:Fraunces,serif;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer{justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+footer span{min-width:96px;text-align:center;font-size:14px}
+#cena{flex:1;position:relative;min-height:0;perspective:1500px;perspective-origin:50% 30%;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#chao{position:absolute;left:50%;bottom:7%;width:64%;height:34px;border-radius:50%;background:#8a3a62;filter:blur(20px);transform:translateX(-50%);pointer-events:none}
+#livro{position:relative;flex:none;width:var(--W,300px);height:var(--H,500px);transform-style:preserve-3d}
+#dica{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:14px;color:var(--suave);max-width:none;transition:opacity .3s;pointer-events:none}
+.lado,.mesa,.sombraMesa{position:absolute;pointer-events:none}
+.lado{backface-visibility:hidden}
+.dir{top:0;left:100%;width:var(--D);height:100%;transform-origin:0 0;transform:rotateY(90deg);background:linear-gradient(90deg,#e58aa9 0 3px,#0000 3px calc(100% - 3px),#e58aa9 0),repeating-linear-gradient(90deg,#fff 0 1px,#ecdce3 1px 3px)}
+.topo,.base{left:0;width:100%;height:var(--D);transform-origin:0 0;transform:rotateX(-90deg);background:linear-gradient(180deg,#e58aa9 0 3px,#0000 3px calc(100% - 3px),#e58aa9 0),repeating-linear-gradient(180deg,#fff 0 1px,#ecdce3 1px 3px)}
+.topo{top:0}.base{top:100%}
+.fundo{inset:0;transform:translateZ(calc(var(--D) * -1));background:#d97a9b;border-radius:6px 14px 14px 6px}
+.lombada{top:0;left:0;width:var(--D);height:100%;transform-origin:0 0;transform:rotateY(90deg);background:linear-gradient(90deg,#f09ab6,#d97a9b)}
+.sombraMesa{inset:0;transform:translateZ(calc(var(--D) * -1 - 1px));border-radius:10px;background:#6b244840;box-shadow:0 0 38px 22px #6b244840}
+.mesa{left:-90%;top:-60%;width:280%;height:220%;transform:translateZ(calc(var(--D) * -1 - 2px));background:radial-gradient(closest-side,#fff8,#fff0),repeating-linear-gradient(96deg,#c27b9a26 0 2px,#0000 2px 52px);-webkit-mask-image:radial-gradient(closest-side,#000 35%,#0000);mask-image:radial-gradient(closest-side,#000 35%,#0000)}
+.folha{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;touch-action:pan-y}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto;scrollbar-width:none;border-radius:3px 7px 7px 3px;background:var(--papel)}
+.face::-webkit-scrollbar{display:none}
+.verso{transform:rotateY(180deg);overflow:hidden}
+.face.verso,.luzV{border-radius:7px 3px 3px 7px}
+.capaV,.cont.capaV{background:repeating-linear-gradient(45deg,#ffffff55 0 2px,#0000 2px 6px),#f6a9c2}
+.luz{position:absolute;inset:0;pointer-events:none;opacity:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px 7px 7px 3px}
+.luzF{transform:translateZ(.6px);background:linear-gradient(90deg,#3a102a00,#3a102ab0)}
+.somb{transform:translateZ(.6px);transform-origin:0 50%;background:linear-gradient(90deg,#3a102a66,#3a102a2b 60%,#3a102a00)}
+.luzV{transform:rotateY(180deg) translateZ(.6px);background:linear-gradient(90deg,#3a102ab0,#3a102a00)}
+.dobrando>.face,.dobrando>.luz,.dobrando>.bd{visibility:hidden}
+.dobra{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.t3{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.cF,.cV{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cF{transform:translateZ(calc(var(--T) / 2))}
+.cV{transform:rotateY(180deg) translateZ(calc(var(--T) / 2))}
+.bd{position:absolute;display:block;backface-visibility:visible}
+.bC,.bB{left:0;width:100%;height:var(--T);margin-top:calc(var(--T) / -2);transform:rotateX(90deg);background:linear-gradient(#c58ba3,#fbeef3 30%,#e7c6d3 50%,#fbeef3 70%,#c58ba3)}
+.bC{top:0}.bB{top:100%}
+.bL{top:4px;bottom:4px;width:var(--T);left:calc(100% - var(--T) / 2 - 1px);transform:rotateY(90deg);background:linear-gradient(90deg,#b87a94,#fbeef3 30%,#e7c6d3 50%,#fbeef3 70%,#b87a94)}
+.ult .bC,.ult .bB,.folha>.bC,.folha>.bB{width:calc(100% - 4px)}
+.dura .bd{background:linear-gradient(#b95c7e,#f08fb0 35%,#f6a9c2 65%,#b95c7e)}
+.dura .bL{background:linear-gradient(90deg,#b95c7e,#f08fb0 35%,#f6a9c2 65%,#b95c7e);transform:translateZ(calc(var(--T) / 2)) rotateY(90deg)}
+.folha.dura{--T:16px}
+.folha.dura>.frente,.dura .cF{transform:translateZ(var(--T))}
+.dura .cV{transform:rotateY(180deg)}
+.folha.dura>.face,.folha.dura>.luz,.dura .cF,.dura .cV{border-radius:2px}
+.dura .bL{top:0;bottom:0}.folha.dura>.bC,.folha.dura>.bB,.dura .ult .bC,.dura .ult .bB{width:100%}
+.dura .bC,.dura .bB{transform:translateZ(calc(var(--T) / 2)) rotateX(90deg)}
+.ult .cF{border-radius:0 7px 7px 0}.ult .cV{border-radius:7px 0 0 7px}
+.t3.pri .cF{border-radius:3px 0 0 3px}
+.cont{position:absolute;background:var(--papel)}
+.sF,.sV{position:absolute;inset:0}
+.polaroid img,.tira img,.pg.ceu svg,img.lua{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#150c28f0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoom[hidden]{display:none}
+#zq{position:relative;transform-origin:50% 50%;cursor:grab}
+#zq img{display:block;max-width:92vw;max-height:80vh;width:auto;height:auto;-webkit-user-drag:none}
+#zq img.lua{width:min(92vw,80vh);max-width:none;max-height:none;aspect-ratio:1}
+#zq svg{display:block;width:min(92vw,80vh);height:min(92vw,80vh)}
+#zbar{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+#zbar button,#zFecha{min-width:48px;background:#fff;color:var(--tinta);font-size:20px}
+#zFecha{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;font-size:15px}
+#zmsg{position:absolute;top:max(22px,env(safe-area-inset-top));left:16px;color:#fff;font-size:14px;max-width:60vw}
+#toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;color:var(--tinta);padding:8px 16px;border-radius:999px;font-size:14px;box-shadow:0 4px 14px #0003;transition:opacity .4s;opacity:0;pointer-events:none;z-index:5;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.pg{min-height:100%;border-radius:inherit;padding:26px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.pg{position:relative}
+.pg:not(.capa)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#3a102a1c,#3a102a09 5%,#3a102a00 11%)}
+.verso>.pg::after,.cV .pg:not(.capa)::after{background:linear-gradient(270deg,#3a102a1c,#3a102a09 5%,#3a102a00 11%)}
+.pg.capa{background:linear-gradient(100deg,#c2557a2e,transparent 9%),repeating-linear-gradient(45deg,#ffffff40 0 2px,transparent 2px 5px),var(--capa);color:var(--tinta)}
+.pg.capa h1{font-size:44px;font-style:italic;font-weight:500;overflow-wrap:anywhere}
+.pg.noite{position:relative;background:#222a45;color:#fff;padding:28px 24px}
+.pg.noite::before{content:"";position:absolute;inset:12px;border:3px solid #fff;pointer-events:none}
+.lua{width:min(100%,360px,calc(var(--H,700px) * .5));aspect-ratio:1;flex:none}
+h2{font-size:30px;overflow-wrap:anywhere}
+p{margin:0;max-width:36ch;overflow-wrap:anywhere}
+.pre{white-space:pre-wrap}
+.menor{font-size:14px;color:var(--suave)}
+.capa .menor,.noite .menor{color:inherit;opacity:.75}
+.pg.ceu{position:relative;background:#222a45;color:#fff;padding:28px 24px;gap:18px;font-family:Montserrat,sans-serif}
+.pg.ceu::before{content:"";position:absolute;inset:12px;border:3px solid #fff;pointer-events:none}
+.pg.ceu svg{width:min(100%,420px,calc(var(--H,700px) * .5));height:auto;flex:none}
+.pg.ceu h2{font:700 17px/1.4 Montserrat,sans-serif;letter-spacing:.08em}
+.legenda{font-size:13px;line-height:1.9;letter-spacing:.08em}
+.polaroid{position:relative;background:#fff;color:var(--tinta);padding:12px 12px 8px;box-shadow:0 6px 18px #0003;transform:rotate(-2deg);width:min(100%,300px)}
+.polaroid::before{content:"";position:absolute;top:-12px;left:calc(50% - 45px);width:90px;height:26px;background:var(--fita);opacity:.82;transform:rotate(3deg)}
+.polaroid img,.vazio{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(160deg,#ffe0ea,var(--lilas))}
+.vazio{display:grid;place-items:center}
+.polaroid div.mao{padding-top:6px;overflow-wrap:anywhere}
+.numeros{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.numeros div:nth-child(2){background:var(--lilas)}
+.numeros div:nth-child(3){background:var(--menta)}
+.numeros div{background:#ffe4ee;border:1.5px dashed var(--rosa);border-radius:12px;padding:10px 14px;min-width:86px}
+.numeros strong{display:block;font:700 36px/1 Fraunces,serif;color:var(--rosa)}
+.tira{background:#fff;padding:10px 10px 4px;display:grid;gap:8px;width:170px;transform:rotate(2deg);box-shadow:0 6px 18px #0003}
+.tira img,.tira .vazio{width:100%;aspect-ratio:4/3;object-fit:cover}
+ul{list-style:none;padding:0;margin:0;width:100%;text-align:left}
+li{display:flex;gap:10px;align-items:center;border-bottom:1.5px dotted #d9b9c2;padding:4px 0}
+li label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;overflow-wrap:anywhere}
+li input{width:22px;height:22px;accent-color:var(--rosa);flex:none}
+li input:checked+span{text-decoration:line-through;color:var(--suave)}
+.envelope{width:100%;max-width:340px;background:#fff;border-radius:10px;padding:16px;box-shadow:0 4px 14px #0002;display:flex;flex-direction:column;gap:8px;align-items:center}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acoes button.leve{color:var(--rosa)}
+header .acoes button.leve{color:var(--tinta)}
+header .acoes{flex-wrap:nowrap;flex:none}
+header button{padding:0 14px}
+@media(max-width:420px){header b{font-size:16px}header button{padding:0 11px;font-size:14px}header{padding-inline:10px}}
+[hidden]{display:none!important}
+.acoes button.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.selo{font-size:13px;font-weight:700;background:var(--fita);color:var(--tinta);border-radius:999px;padding:2px 12px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,420px);background:var(--papel);color:var(--tinta)}
+dialog::backdrop{background:#7a3a5a80}
+dialog form{display:flex;flex-direction:column;gap:12px}
+dialog h2{font-size:24px}
+label.c{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+input,textarea,select{font:400 16px "Nunito Sans",system-ui,sans-serif;padding:10px;border:1.5px solid #cfa9b4;border-radius:10px;background:#fff;color:var(--tinta);width:100%}
+.quem{display:flex;gap:16px;flex-wrap:wrap}
+.quem label{display:flex;gap:6px;align-items:center;min-height:44px}
+.quem input{width:auto}
+#aviso{color:var(--suave);text-align:center;font-size:13px;padding:0 14px}
+</style>
+</head>
+<body>
+<header><b id="nomes"></b><span class="acoes"><button class="leve" id="bAjustes">Ajustes</button><button id="bNovo" style="background:var(--fita);color:var(--tinta)">+ Adicionar</button></span></header>
+<div id="aviso" role="status">Abrindo o álbum…</div>
+<main id="cena"><div id="chao"></div><section id="livro"><div class="mesa"></div><div class="sombraMesa"></div><div class="lado dir"></div><div class="lado topo"></div><div class="lado base"></div><div class="lado lombada"></div><div class="lado fundo"></div></section><p id="dica">Toque no livro para abrir</p><p id="toast" role="status"></p></main>
+<footer><button class="leve" id="bAnt" aria-label="Página anterior">←</button><span id="num" aria-live="polite"></span><button class="leve" id="bProx" aria-label="Próxima página">→</button></footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="hz"><circle r="300"/></clipPath></svg>
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Ampliar imagem"><div id="zq"></div><p id="zmsg" role="status"></p><button id="zFecha" aria-label="Fechar">Fechar</button><div id="zbar"><button id="zMenos" aria-label="Afastar">−</button><button id="zMais" aria-label="Aproximar">+</button></div></div>
+<dialog id="dNovo"><form id="fNovo">
+  <h2>Guardar no álbum</h2>
+  <div class="quem" role="radiogroup" aria-label="Tipo">
+    <label><input type="radio" name="tipo" value="memoria" checked> Memória</label>
+    <label><input type="radio" name="tipo" value="carta"> Cartinha</label>
+    <label><input type="radio" name="tipo" value="plano"> Plano a dois</label>
+  </div>
+  <div class="quem" id="quem" role="radiogroup" aria-label="Quem está escrevendo"></div>
+  <label class="c">Título<input id="titulo" name="titulo" required maxlength="80"></label>
+  <label class="c" data-para="memoria carta"><span id="rData">Data</span><input id="data" name="data" type="date"></label>
+  <label class="c" data-para="memoria carta">Texto<textarea id="texto" name="texto" rows="4" maxlength="2000"></textarea></label>
+  <label class="c" data-para="memoria">Foto<input id="foto" name="foto" type="file" accept="image/*"></label>
+  <p class="menor" id="erro" role="alert"></p>
+  <div class="acoes"><button type="submit">Salvar</button><button type="button" class="leve" data-fechar>Cancelar</button></div>
+</form></dialog>
+
+<dialog id="dAjustes"><form id="fAjustes">
+  <h2>Sobre vocês</h2>
+  <label class="c">Seu nome<input id="n1" required maxlength="30"></label>
+  <label class="c">Nome do seu amor<input id="n2" required maxlength="30"></label>
+  <label class="c">Quando começaram<input id="inicio" type="date" required></label>
+  <label class="c">Cidade (para o mapa do céu)<select id="cidade"></select></label>
+  <label class="c">Horário do momento<input id="hora" type="time" required></label>
+  <label class="c">Frase do céu<input id="frase" required maxlength="60"></label>
+  <label class="c">Foto da capa<input id="fcapa" type="file" accept="image/*"></label>
+  <p class="menor" id="erro2" role="alert"></p>
+  <div class="acoes"><button type="submit">Salvar</button><button type="button" class="leve" data-fechar>Cancelar</button></div>
+</form></dialog>
+
+<script src="ceu-dados.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const data=s=>{const [a,m,d]=String(s).split('-').map(Number);return new Date(a,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hoje=()=>data(iso(new Date()));
+const longa=s=>data(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const src=f=>/^data:image\//.test(f||'')?f:/^[A-Za-z0-9_-]{16,64}$/.test(f||'')?'/_blob/'+f:'';
+const ler=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+
+const PADRAO={n1:'Pedro',n2:'Eduarda',inicio:'2026-11-01',hora:'15:40',cidade:'São Paulo',frase:'Escrito nas estrelas',capa:'',exemplo:false};
+const EXEMPLOS=[
+ {id:'ex1',tipo:'memoria',titulo:'O nosso começo',data:'2026-11-01',texto:'Aqui entra a história do dia em que começamos a namorar.',autor:'n1',exemplo:true},
+ {id:'ex2',tipo:'carta',titulo:'Abra no nosso aniversário',data:'2027-11-01',texto:'',autor:'n1',exemplo:true},
+ {id:'ex3',tipo:'plano',titulo:'Ver o nascer do sol na praia',autor:'n2',exemplo:true},
+ {id:'ex4',tipo:'plano',titulo:'Cozinhar uma receita nova juntos',autor:'n1',exemplo:true}];
+
+let cfg=PADRAO, itens=[], pos=0, paginas=[], loja=null, podeEscrever=true, envia=null;
+
+/* ---------- onde guardar: nuvem quando publicado, senão no próprio aparelho ---------- */
+async function lojaLocal(){
+  let db=null; const mem=new Map();
+  try{db=await new Promise((ok,no)=>{const r=indexedDB.open('album',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch{}
+  const op=(modo,f)=>new Promise((ok,no)=>{const t=db.transaction('k',modo),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+  const todos=async()=>{
+    if(db){const chaves=await op('readonly',s=>s.getAllKeys()),vals=await op('readonly',s=>s.getAll());mem.clear();chaves.forEach((k,i)=>mem.set(k,vals[i]))}
+    cfg={...PADRAO,...mem.get('cfg')}; itens=[...mem].filter(([k])=>k!=='cfg').map(([id,v])=>({...v,id})); desenhar();
+  };
+  await todos();
+  $('aviso').textContent=db?'Salvo só neste aparelho.':'Este navegador não deixa salvar: some ao fechar.';
+  return {
+    async put(id,v){db?await op('readwrite',s=>s.put(v,id)):mem.set(id,v);await todos()},
+    async del(id){db?await op('readwrite',s=>s.delete(id)):mem.delete(id);await todos()},
+    salvarCfg(v){return this.put('cfg',v)}};
+}
+async function lojaNuvem(db){
+  const falhou=()=>{$('aviso').textContent='Não consegui carregar o álbum agora.'};
+  const t=setTimeout(falhou,10000);
+  db.doc('config/casal').onSnapshot(s=>{cfg=s.exists?{...PADRAO,exemplo:false,...s.data()}:PADRAO;desenhar()},falhou);
+  db.collection('itens').onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(t);$('aviso').textContent=podeEscrever?'':'Você pode ver o álbum, mas não adicionar.'}
+    itens=s.docs.map(d=>({...d.data(),id:d.id}));desenhar()},falhou);
+  return {put:(id,v)=>db.doc('itens/'+id).set(v),del:id=>db.doc('itens/'+id).delete(),salvarCfg:v=>db.doc('config/casal').set(v)};
+}
+
+/* ---------- foto: reduz antes de guardar ---------- */
+async function prepararFoto(arq){
+  const img=await createImageBitmap(arq);
+  const c=document.createElement('canvas'); let lado=1200,q=.8,url;
+  do{
+    const f=Math.min(1,lado/Math.max(img.width,img.height));
+    c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    url=c.toDataURL('image/jpeg',q);lado*=.85;q=Math.max(.5,q-.07);
+  }while(url.length>180000&&lado>300);
+  if(envia){
+    const f=Math.min(1,2000/Math.max(img.width,img.height)), g=document.createElement('canvas');
+    g.width=Math.round(img.width*f);g.height=Math.round(img.height*f);g.getContext('2d').drawImage(img,0,0,g.width,g.height);
+    const blob=await new Promise(ok=>g.toBlob(ok,'image/jpeg',.86));
+    try{return (await envia.upload(blob)).id}catch{}
+  }
+  return url;
+}
+
+/* ---------- lua da data: fase calculada (termos principais de Meeus) e desenho com relevo ---------- */
+function faseLua(){
+  const rad=Math.PI/180, fuso=(CIDADES[cfg.cidade]||CIDADES['São Paulo'])[2];
+  const [a,m,d]=cfg.inicio.split('-').map(Number);
+  const T=(Date.UTC(a,m-1,d,21-fuso)-Date.UTC(2000,0,1,12))/864e5/36525; // 21h do lugar
+  const D=(297.8501921+445267.1114034*T)*rad, M=(357.5291092+35999.0502909*T)*rad, L=(134.9633964+477198.8675055*T)*rad;
+  const el=D/rad+6.289*Math.sin(L)-2.1*Math.sin(M)+1.274*Math.sin(2*D-L)+.658*Math.sin(2*D)+.214*Math.sin(2*L)+.11*Math.sin(D);
+  return ((el%360)+360)%360/360; // 0 nova, .5 cheia
+}
+const relevos={}, luaPronta={};
+function gerarRelevo(N){
+  let sem=7; const rnd=()=>(sem=sem*16807%2147483647)/2147483647;
+  const G=256, tab=Float32Array.from({length:G*G},rnd);
+  const ruido=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,s=u*u*(3-2*u),t=v*v*(3-2*v),
+    em=(a,b)=>tab[((b&255)<<8)|(a&255)];
+    return (em(i,j)*(1-s)+em(i+1,j)*s)*(1-t)+(em(i,j+1)*(1-s)+em(i+1,j+1)*s)*t};
+  const fbm=(x,y)=>ruido(x,y)*.5+ruido(x*2.1,y*2.1)*.27+ruido(x*4.3,y*4.3)*.15+ruido(x*8.7,y*8.7)*.08;
+  // mares na posição aproximada: x, y, largura, altura, força
+  const mares=[[-.58,-.08,.27,.4,.9],[-.27,-.44,.29,.25,1],[.19,-.43,.19,.18,1],[.34,-.14,.23,.2,1],[.66,-.27,.1,.13,1],[.56,.1,.14,.2,.9],[.39,.27,.11,.11,.8],[-.17,.34,.22,.17,.75],[-.45,.41,.12,.12,.85],[.03,-.17,.1,.08,.7],[-.05,-.72,.4,.07,.65],[-.37,.08,.17,.14,.7]];
+  const albedo=new Float32Array(N*N), alt=new Float32Array(N*N), c=N/2;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const x=(i-c)/c, y=(j-c)/c, k=j*N+i;
+    const wx=x+(fbm(x*5+11,y*5+3)-.5)*.22, wy=y+(fbm(x*5+31,y*5+17)-.5)*.22;
+    let mar=0;
+    for(const [mx,my,rx,ry,f] of mares){const q=Math.hypot((wx-mx)/rx,(wy-my)/ry);if(q<1.25)mar=Math.max(mar,f*Math.min(1,(1.25-q)/.4))}
+    const grao=fbm(x*14,y*14)-.5, fino=ruido(x*70,y*70)-.5;
+    albedo[k]=.78-mar*.4+grao*.2+fino*.07;
+    alt[k]=(fbm(x*9+5,y*9+9)-.5)*(1-mar*.7)*5+fino*.5;
+  }
+  const cratera=(cx,cy,r,prof,brilho)=>{
+    const px=c+cx*c, py=c+cy*c, pr=r*c;
+    for(let j=Math.max(0,py-pr*1.7|0);j<Math.min(N,py+pr*1.7);j++)for(let i=Math.max(0,px-pr*1.7|0);i<Math.min(N,px+pr*1.7);i++){
+      const q=Math.hypot(i-px,j-py)/pr;if(q>1.7)continue;
+      const k=j*N+i;
+      alt[k]+=prof*pr*(q<1?(q*q-1)*.32+q**6*.13:.13*((1.7-q)/.7)**2);
+      if(brilho)albedo[k]+=brilho*Math.max(0,1-Math.abs(q-.8));
+    }
+  };
+  for(let n=0;n<750;n++){
+    const g=rnd()*6.283, q=Math.sqrt(rnd())*.98, r=.006+rnd()**5*.065;
+    cratera(Math.cos(g)*q,Math.sin(g)*q,r,.2+rnd()*.45,rnd()<.07?.09:0);
+  }
+  // crateras claras: Tycho (com raios), Copérnico, Kepler, Aristarco
+  for(const [cx,cy,r,b] of [[-.1,.69,.06,.2],[-.31,-.17,.065,.18],[-.57,-.13,.032,.18],[-.68,-.4,.03,.3]])cratera(cx,cy,r,1,b);
+  for(let n=0;n<16;n++){
+    const g=rnd()*6.283, len=.25+rnd()*.85;
+    for(let t=.07;t<len;t+=.003){
+      const i=c+(-.1+Math.cos(g)*t)*c|0, j=c+(.69+Math.sin(g)*t)*c|0;
+      for(let a=-1;a<=1;a++){const k=(j+a)*N+i;if(i>=0&&i<N&&k>=0&&k<N*N)albedo[k]+=.045*(1-t/len)*(a?.5:1)}
+    }
+  }
+  return {albedo,alt};
+}
+function desenharLua(p,N=560,T=720){
+  const chave=p.toFixed(3)+'-'+N;if(luaPronta[chave])return luaPronta[chave];
+  const c=N/2, R=c-1, relevo=relevos[N]||(relevos[N]=gerarRelevo(N));
+  const lua=document.createElement('canvas');lua.width=lua.height=N;
+  const ctx=lua.getContext('2d'), img=ctx.createImageData(N,N);
+  // luz do Sol; no Brasil a crescente aparece iluminada à esquerda
+  const Lx=-Math.sin(2*Math.PI*p), Lz=-Math.cos(2*Math.PI*p);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const x=(i-c+.5)/R, y=(j-c+.5)/R, q=x*x+y*y;if(q>1.01)continue;
+    const z=Math.sqrt(Math.max(0,1-q));
+    const ti=N-1-i, tj=N-1-j, k=tj*N+ti; // vista do hemisfério sul: face girada 180°
+    const dx=-((relevo.alt[k+1]||0)-(relevo.alt[k-1]||0))/2, dy=-((relevo.alt[k+N]||0)-(relevo.alt[k-N]||0))/2;
+    let nx=x-dx*.55, ny=y-dy*.55, nz=z+.001;const n=Math.hypot(nx,ny,nz);nx/=n;ny/=n;nz/=n;
+    const geral=x*Lx+z*Lz, local=Math.max(0,nx*Lx+nz*Lz);
+    const sol=geral>-.04?(local*.45+2*local/(local+nz+.001)*.55)*Math.min(1,(geral+.04)/.16):0;
+    const a=relevo.albedo[k], luz=Math.min(1.15,sol*1.12);
+    // lado escuro: luz fraca refletida pela Terra, com o mesmo relevo do lado claro
+    let ex=x-dx*.9, ey=y-dy*.9;const en=Math.hypot(ex,ey,nz*n);ex/=en;ey/=en;const ez=nz*n/en;
+    const terra=Math.max(0,-.52*ex-.42*ey+.74*ez);
+    const cinza=a*(.055+.28*terra)*(1-Math.min(1,luz*2));
+    const o=(j*N+i)*4;
+    img.data[o]=255*(a*luz+cinza*.9);
+    img.data[o+1]=255*(a*luz*.98+cinza*.97);
+    img.data[o+2]=255*(a*luz*.93+cinza*1.12);
+    img.data[o+3]=255*Math.max(0,Math.min(1,(1-Math.sqrt(q))*R+.5));
+  }
+  ctx.putImageData(img,0,0);
+  const tela=document.createElement('canvas');tela.width=tela.height=T;
+  const g=tela.getContext('2d'), m=T/2;
+  let sem=3;const rnd=()=>(sem=sem*16807%2147483647)/2147483647;
+  for(let n=0;n<150;n++){
+    const x=rnd()*T,y=rnd()*T;if(Math.hypot(x-m,y-m)<c+14)continue;
+    g.fillStyle=`rgba(255,255,255,${.25+rnd()*.6})`;g.beginPath();g.arc(x,y,.6+rnd()**3*2.4,0,7);g.fill();
+  }
+  const forca=(1-Math.cos(2*Math.PI*p))/2, halo=g.createRadialGradient(m,m,c-4,m,m,m);
+  halo.addColorStop(0,`rgba(205,214,255,${.1+forca*.22})`);halo.addColorStop(1,'rgba(205,214,255,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(m,m,m,0,7);g.moveTo(m+c-1,m);g.arc(m,m,c-1,0,7,true);g.fill();
+  g.drawImage(lua,m-c,m-c);
+  return luaPronta[chave]=tela.toDataURL('image/png');
+}
+function lua(){
+  const p=faseLua(), nomes=['Lua nova','Crescente','Quarto crescente','Gibosa crescente','Lua cheia','Gibosa minguante','Quarto minguante','Minguante'];
+  return {nome:nomes[Math.round(p*8)%8],luz:Math.round((1-Math.cos(2*Math.PI*p))/2*100),img:`<img class="lua" data-fase="${p}" src="${desenharLua(p)}" alt="A lua na fase daquela noite">`};
+}
+
+/* ---------- céu da data: estrelas reais (ceu-dados.js) vistas do lugar, dia e hora ---------- */
+// cidade:[latitude, longitude, fuso]
+const CIDADES={'Aracaju':[-10.91,-37.07,-3],'Belém':[-1.46,-48.5,-3],'Belo Horizonte':[-19.92,-43.94,-3],'Boa Vista':[2.82,-60.67,-4],'Brasília':[-15.79,-47.88,-3],'Campo Grande':[-20.47,-54.62,-4],'Cuiabá':[-15.6,-56.1,-4],'Curitiba':[-25.43,-49.27,-3],'Florianópolis':[-27.6,-48.55,-3],'Fortaleza':[-3.73,-38.53,-3],'Goiânia':[-16.69,-49.25,-3],'João Pessoa':[-7.12,-34.86,-3],'Macapá':[.03,-51.07,-3],'Maceió':[-9.67,-35.74,-3],'Manaus':[-3.12,-60.02,-4],'Natal':[-5.79,-35.21,-3],'Palmas':[-10.18,-48.33,-3],'Porto Alegre':[-30.03,-51.23,-3],'Porto Velho':[-8.76,-63.9,-4],'Recife':[-8.05,-34.9,-3],'Rio Branco':[-9.97,-67.81,-5],'Rio de Janeiro':[-22.91,-43.17,-3],'Salvador':[-12.97,-38.5,-3],'São Luís':[-2.53,-44.3,-3],'São Paulo':[-23.55,-46.63,-3],'Teresina':[-5.09,-42.8,-3],'Vitória':[-20.32,-40.34,-3]};
+const RUMOS=['NORTE','NNE','NE','ENE','LESTE','ESE','SE','SSE','SUL','SSO','SO','OSO','OESTE','ONO','NO','NNO'];
+function mapaCeu(){
+  const [lat,lon,fuso]=CIDADES[cfg.cidade]||CIDADES['São Paulo'], rad=Math.PI/180, R=300;
+  const [a,m,d]=cfg.inicio.split('-').map(Number), [h,mi]=String(cfg.hora||'21:00').split(':').map(Number);
+  const dias=(Date.UTC(a,m-1,d,h-fuso,mi)-Date.UTC(2000,0,1,12))/864e5;
+  const sideral=280.46061837+360.98564736629*dias+lon, sF=Math.sin(lat*rad), cF=Math.cos(lat*rad);
+  const ver=(ra,dec)=>{
+    const H=(sideral-ra)*rad,sD=Math.sin(dec*rad),cD=Math.cos(dec*rad),cH=Math.cos(H);
+    const alt=Math.asin(sD*sF+cD*cF*cH);
+    const az=Math.atan2(-cD*Math.sin(H),sD*cF-cD*sF*cH);
+    const r=R*Math.tan((Math.PI/2-alt)/2); // olhando para cima: norte no alto, leste à esquerda
+    return {alt,p:(-r*Math.sin(az)).toFixed(1)+' '+(-r*Math.cos(az)).toFixed(1)};
+  };
+  const traco=pts=>{let d='';for(let i=1;i<pts.length;i++)if(pts[i-1].alt>-.2&&pts[i].alt>-.2)d+='M'+pts[i-1].p+'L'+pts[i].p;return d};
+  let grade='';
+  for(let ra=0;ra<360;ra+=15)grade+=traco(Array.from({length:33},(_,i)=>ver(ra,-80+i*5)));
+  for(let dec=-75;dec<=75;dec+=15)grade+=traco(Array.from({length:73},(_,i)=>ver(i*5,dec)));
+  const linhas=(window.CONSTELACOES||[]).map(l=>{const pts=[];for(let i=0;i<l.length;i+=2)pts.push(ver(l[i],l[i+1]));return traco(pts)}).join('');
+  // estrelas agrupadas por brilho: um caminho por tamanho
+  const tam=[8,6.4,5,3.8,2.7,1.8,1.5], grupos=tam.map(()=>''), S=window.ESTRELAS||[];
+  for(let i=0;i<S.length;i+=3){const q=ver(S[i],S[i+1]);if(q.alt>0)grupos[Math.max(0,Math.min(6,Math.ceil(S[i+2])))]+='M'+q.p+'h0'}
+  const pontos=grupos.map((d,i)=>`<path d="${d}" stroke-width="${tam[i]}" opacity="${i>4?.7:1}"/>`).join('');
+  const polar=(g,r)=>[(-r*Math.sin(g*rad)).toFixed(1),(-r*Math.cos(g*rad)).toFixed(1)];
+  let riscos='',graus='',arcos='',nomes='';
+  for(let g=0;g<360;g++)riscos+='M'+polar(g,308).join(' ')+'L'+polar(g,g%5?316:319).join(' ');
+  for(let g=0;g<360;g+=15)graus+=`<text transform="rotate(${-g}) translate(0 -323)">${g}</text>`;
+  RUMOS.forEach((t,i)=>{const g=i*22.5;arcos+='M'+polar(g-10,342).join(' ')+'A342 342 0 0 0 '+polar(g+10,342).join(' ');nomes+=`<text transform="rotate(${-g}) translate(0 -351)">${t}</text>`});
+  return `<svg viewBox="-368 -368 736 736" role="img" aria-label="Mapa do céu">
+    <circle r="${R}" fill="#2b3150"/>
+    <g clip-path="url(#hz)" fill="none" stroke="#fff"><path d="${grade}" opacity=".12"/><path d="${linhas}" stroke-width="1.5" opacity=".5"/><g stroke-linecap="round">${pontos}</g></g>
+    <g fill="none" stroke="#fff"><circle r="${R}"/><circle r="308" stroke-width=".8"/><path d="${riscos}" stroke-width=".8"/><circle r="332" stroke-width="1.5"/><path d="${arcos}" stroke-width="5"/></g>
+    <g fill="#fff" text-anchor="middle" font-family="Montserrat,sans-serif"><g font-size="7">${graus}</g><g font-size="13" font-weight="700">${nomes}</g></g></svg>`;
+}
+
+/* ---------- tempo juntos ---------- */
+function somaMeses(d,n){const r=new Date(d.getFullYear(),d.getMonth()+n,1);r.setDate(Math.min(d.getDate(),new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return r}
+function tempo(){
+  const ini=data(cfg.inicio),h=hoje();
+  let m=(h.getFullYear()-ini.getFullYear())*12+h.getMonth()-ini.getMonth();
+  if(somaMeses(ini,m)>h)m--;
+  const total=Math.round((h-ini)/864e5), resto=Math.round((h-somaMeses(ini,m))/864e5);
+  const prox=somaMeses(ini,Math.max(0,m)+1), faltam=Math.round((prox-h)/864e5);
+  return {total,anos:Math.floor(m/12),meses:m%12,dias:resto,prox,faltam};
+}
+
+/* ---------- páginas ---------- */
+const vazio=t=>`<div class="vazio mao">${t}</div>`;
+const nome=a=>esc(a==='n2'?cfg.n2:cfg.n1);
+const apagar=i=>podeEscrever&&!i.exemplo?`<button class="leve" data-apagar="${esc(i.id)}">Apagar</button>`:'';
+const selo=i=>i.exemplo?'<span class="selo">Exemplo</span>':'';
+function montar(){
+  const reais=itens.filter(i=>i.tipo);
+  const de=t=>{const l=reais.filter(i=>i.tipo===t);return l.length?l:EXEMPLOS.filter(i=>i.tipo===t)};
+  const mem=de('memoria').sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const cartas=de('carta').sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const planos=de('plano').sort((a,b)=>(a.criado||0)-(b.criado||0));
+  const t=tempo(), l=lua(), capa=src(cfg.capa);
+  const fotos=mem.map(m=>src(m.foto)).filter(Boolean).slice(-4);
+  const p=[];
+  p.push({id:'capa',cls:'capa',html:`<div class="polaroid">${capa?`<img src="${capa}" alt="Foto de vocês">`:vazio('a foto de vocês')}<div class="mao">desde ${longa(cfg.inicio)}</div></div>
+    <h1>${esc(cfg.n1)} &amp; ${esc(cfg.n2)}</h1><p class="menor">O álbum da nossa história</p>`});
+  p.push({id:'tempo',html:t.total<0?`<h2>Está quase começando</h2><p>Faltam ${-t.total} dias.</p>`:`<h2>Já são ${t.total.toLocaleString('pt-BR')} ${t.total===1?'dia':'dias'} de nós</h2>
+    <div class="numeros"><div><strong>${t.anos}</strong>${t.anos===1?'ano':'anos'}</div><div><strong>${t.meses}</strong>${t.meses===1?'mês':'meses'}</div><div><strong>${t.dias}</strong>${t.dias===1?'dia':'dias'}</div></div>
+    <p class="mao">Próximo mesversário em ${t.prox.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}, ${t.faltam===1?'falta 1 dia':`faltam ${t.faltam} dias`}.</p>`});
+  p.push({id:'ceu',cls:'ceu',html:`${mapaCeu()}<h2>${esc(cfg.frase)}</h2><p class="legenda">O céu estrelado<br>sobre ${esc(cfg.cidade)}<br>${longa(cfg.inicio)} às ${esc(cfg.hora)}</p><p class="mao">${nome('n1')} &amp; ${nome('n2')}</p>`});
+  p.push({id:'lua',cls:'noite',html:`<h2>A lua daquela noite</h2>${l.img}<p class="mao">${l.nome}, ${l.luz}% iluminada</p><p class="menor">${longa(cfg.inicio)}</p>`});
+  mem.forEach(m=>{const f=src(m.foto),c=m.curtidas||{};p.push({id:m.id,html:`${selo(m)}<div class="polaroid">${f?`<img src="${f}" alt="${esc(m.titulo)}">`:vazio('sem foto ainda')}<div class="mao">${m.data?longa(m.data):''}</div></div>
+    <h2>${esc(m.titulo)}</h2><p class="pre">${esc(m.texto)}</p><p class="menor">guardado por ${nome(m.autor)}</p>
+    ${m.exemplo||!podeEscrever?'':`<div class="acoes">${['n1','n2'].map(q=>`<button class="leve ${c[q]?'on':''}" aria-pressed="${!!c[q]}" data-curtir="${q}" data-id="${esc(m.id)}">♥ ${nome(q)}</button>`).join('')}${apagar(m)}</div>`}`})});
+  p.push({id:'cabine',html:`<h2>Cabine de fotos</h2><div class="tira">${[0,1,2,3].map(i=>fotos[i]?`<img src="${fotos[i]}" alt="Foto ${i+1}">`:vazio('♥')).join('')}<span class="mao">para sempre</span></div><p class="menor">Mostra as 4 fotos mais recentes das memórias.</p>`});
+  p.push({id:'cartas',html:`<h2>Cartinhas</h2>${cartas.map(c=>{const aberta=!c.data||data(c.data)<=hoje();return `<div class="envelope">${selo(c)}<b>${esc(c.titulo)}</b>${aberta?`<p class="pre mao">${esc(c.texto)}</p>`:`<p class="mao">🔒 abre em ${longa(c.data)}</p>`}<span class="menor">de ${nome(c.autor)}</span>${apagar(c)}</div>`}).join('')}`});
+  p.push({id:'planos',html:`<h2>Ainda vamos fazer</h2><ul>${planos.map(i=>`<li><label><input type="checkbox" id="pl-${esc(i.id)}" data-feito="${esc(i.id)}" ${i.feito?'checked':''} ${i.exemplo||!podeEscrever?'disabled':''}><span>${esc(i.titulo)}</span></label>${selo(i)}${apagar(i)}</li>`).join('')}</ul>`});
+  return p;
+}
+/* ---------- o livro em 3D: sobre a mesa, folhas que se dobram ao virar ---------- */
+const reduzido=matchMedia('(prefers-reduced-motion: reduce)').matches, PROF=56, NT=8;
+let escalaFechada=.8, folhas=[], ang=[], movendo=-1, ocupado=false, arrasto=null, semClique=false, dupla=false;
+function ajustar(){
+  const r=$('cena').getBoundingClientRect(), st=$('livro').style, duas=r.width>=820&&r.height>=420;
+  const W=duas?Math.min(470,(r.width-100)/2):Math.min(470,r.width-44);
+  st.setProperty('--W',Math.max(220,W)+'px');
+  st.setProperty('--H',Math.max(300,Math.min(700,r.height-70))+'px');
+  st.setProperty('--D',PROF+'px');
+  // tamanho do livro fechado: o maior que cabe na mesa sem sair da tela
+  const w=parseFloat(st.getPropertyValue('--W')),h=parseFloat(st.getPropertyValue('--H')),g=(duas?17:11)*Math.PI/180;
+  const larg=w*Math.cos(g)+h*Math.sin(g), alt=(h*Math.cos(g)+w*Math.sin(g))*.53+(PROF+16)*.85;
+  escalaFechada=Math.max(.5,Math.min(1.3,r.width*(r.width<500?.92:.74)/larg,r.height*.6/alt));
+  if(duas!==dupla){dupla=duas;desenhar()}else aplicar();
+}
+function definir(){
+  if(!dupla)return paginas.map((p,i)=>({chave:p.id,f:p,v:null,i}));
+  const d=[{chave:'capa',f:paginas[0],v:null,i:0}];
+  for(let i=1;i<paginas.length;i+=2)d.push({chave:paginas[i].id+'|'+(paginas[i+1]?.id||''),f:paginas[i],v:paginas[i+1]||null,i});
+  return d;
+}
+function criarFolha(){
+  const el=document.createElement('div');el.className='folha';
+  el.innerHTML='<div class="face frente"></div><div class="luz luzF"></div><div class="luz somb"></div><div class="face verso"></div><div class="luz luzV"></div>';
+  $('livro').append(el);
+  const [frente,luzF,somb,verso,luzV]=el.children;
+  return {el,frente,luzF,somb,verso,luzV,hf:null,hv:null,chave:'',i:0,dobra:null};
+}
+/* tiras: a folha vira uma fileira de pedaços ligados, que se dobram uns sobre os outros */
+function limpar(no){no.querySelectorAll('input[id]').forEach(x=>x.removeAttribute('id'));no.setAttribute('aria-hidden','true');no.inert=true;return no}
+function montarDobra(f){
+  if(f.dobra||reduzido)return;
+  const L=$('livro'),W=L.offsetWidth,H=L.offsetHeight,sw=W/NT;
+  const raiz=document.createElement('div');raiz.className='dobra';
+  const pf=f.frente.firstElementChild, pv=f.verso.firstElementChild, ehCapa=f.verso.classList.contains('capaV');
+  const tiras=[],sF=[],sV=[];let pai=raiz;
+  for(let i=0;i<NT;i++){
+    const t=document.createElement('div');t.className='t3'+(i?'':' pri')+(i===NT-1?' ult':'');
+    t.style.width=(sw+1)+'px';t.style.left=(i?sw:0)+'px';
+    t.innerHTML='<div class="cF"><div class="cont"></div><i class="sF"></i></div><div class="cV"><div class="cont"></div><i class="sV"></i></div>';
+    const [cF,cV]=t.children, cf=cF.firstChild, cv=cV.firstChild;
+    cf.style.cssText=`width:${W}px;height:${H}px;left:${-i*sw}px;top:${-f.frente.scrollTop}px`;
+    cv.style.cssText=`width:${W}px;height:${H}px;left:${-(NT-1-i)*sw+1}px`;
+    if(ehCapa)cv.classList.add('capaV');
+    if(pf)cf.append(limpar(pf.cloneNode(true)));
+    if(pv)cv.append(limpar(pv.cloneNode(true)));
+    sF.push(cF.lastChild);sV.push(cV.lastChild);tiras.push(t);pai.append(t);pai=t;
+    t.insertAdjacentHTML('beforeend','<i class="bd bC"></i><i class="bd bB"></i>'+(i===NT-1?'<i class="bd bL"></i>':''));
+  }
+  // a capa é dura e grossa; as páginas são leves
+  const dura=f.chave==='capa';raiz.classList.toggle('dura',dura);
+  raiz.style.setProperty('--T',(dura?16:4)+'px');
+  f.el.append(raiz);f.el.classList.add('dobrando');f.dobra={raiz,tiras,sF,sV,curva:dura?5:24};
+}
+function desmontarDobra(f){if(!f.dobra)return;f.dobra.raiz.remove();f.dobra=null;f.el.classList.remove('dobrando')}
+function dobrar(f,a){
+  const rd=Math.PI/180, beta=f.dobra.curva*Math.sin(2*a*rd)/(NT-1);let th=a;
+  f.dobra.tiras.forEach((t,i)=>{
+    if(i){t.style.transform=`rotateY(${(-beta).toFixed(2)}deg)`;th+=beta}
+    const tom=(g,verso)=>{const c=Math.cos(Math.max(0,Math.min(180,g))*rd);return `rgba(58,16,42,${(verso?(1+c)/2*.24:(1-c)/2*.28).toFixed(3)})`};
+    const g0=i?th-beta/2:th, g1=th+beta/2;
+    f.dobra.sF[i].style.background=`linear-gradient(90deg,${tom(g0)},${tom(g1)})`;
+    f.dobra.sV[i].style.background=`linear-gradient(90deg,${tom(g1,1)},${tom(g0,1)})`;
+  });
+}
+function aplicar(){
+  const n=folhas.length, S=Math.min(1.4,PROF/Math.max(n,1)), rd=Math.PI/180;
+  folhas.forEach((f,k)=>{
+    const a=ang[k], sen=Math.sin(a*rd), z=-(k-pos)*S+((-(pos-1-k)*S)-(-(k-pos)*S))*(a/180);
+    f.el.style.transform=`translateZ(${z.toFixed(2)}px) rotateY(${(-a).toFixed(2)}deg)`;
+    f.el.style.visibility=(k===movendo||(a>.05&&a<179.95)||k===pos||k===pos+1||(dupla&&(k===pos-1||k===pos-2)))?'visible':'hidden';
+    const ativa=k===pos||(dupla&&k===pos-1);
+    f.el.inert=!ativa;f.el.setAttribute('aria-hidden',!ativa);
+    f.luzF.style.opacity=(sen*.55).toFixed(3);
+    f.luzV.style.opacity=(sen*.45).toFixed(3);
+    const acima=k?ang[k-1]:0; // a folha de cima só faz sombra aqui até passar um pouco da vertical
+    f.somb.style.opacity=(.8*(acima<90?Math.sin(acima*rd):Math.max(0,1-(acima-90)/30))).toFixed(3);
+    f.somb.style.transform=`translateZ(.6px) scaleX(${Math.min(1,Math.max(0,Math.cos(acima*rd))+.3).toFixed(3)})`;
+    if(f.dobra)dobrar(f,a);
+  });
+  // o livro fechado repousa na mesa, girado; ao abrir, levanta e se alinha
+  const t=Math.min(1,(ang[0]||0)/110), e=t*t*(3-2*t), L=$('livro'), W=L.offsetWidth;
+  L.style.transform=`translate3d(${((dupla?W/2:0)*e).toFixed(1)}px,${(10*(1-e)).toFixed(1)}px,0) rotateX(${(58*(1-e)).toFixed(2)}deg) rotateZ(${((dupla?17:11)*(1-e)).toFixed(2)}deg) scale(${(escalaFechada+(1-escalaFechada)*e).toFixed(3)})`;
+  L.querySelectorAll('.lado').forEach(l=>l.style.opacity=Math.max(0,1-e*1.6));
+  L.querySelector('.mesa').style.opacity=Math.max(0,1-e*1.4);L.querySelector('.sombraMesa').style.opacity=Math.max(0,1-e*1.4);
+  $('chao').style.opacity=(e*.4).toFixed(2);
+  $('dica').style.opacity=pos===0&&!ocupado?1:0;
+}
+function rotulos(){
+  const i=folhas[pos]?.i||0, n=paginas.length;
+  $('num').textContent=!pos?'Capa':(dupla&&pos>1?`${i}–${i+1} de ${n}`:`${i+1} de ${n}`);
+  $('bAnt').disabled=!pos;$('bProx').disabled=pos>=folhas.length-1;
+  if(pos&&!ler('album-dica-zoom')&&folhas[pos]?.frente.querySelector('.polaroid img,.tira img,.pg.ceu svg,img.lua')){
+    gravar('album-dica-zoom','1');const t=$('toast');t.textContent='Toque nas fotos, no céu e na lua para ampliar';
+    setTimeout(()=>{t.style.opacity=1},900);setTimeout(()=>{t.style.opacity=0},5200);
+  }
+}
+function desenhar(){
+  const atual=folhas[pos]?.f?.id, antigo=new Map(folhas.map((f,k)=>[f.chave,ang[k]])), por=new Map(folhas.map(f=>[f.chave,f]));
+  paginas=montar();
+  const d=definir();
+  folhas=d.map(def=>{
+    let f=por.get(def.chave);por.delete(def.chave);if(!f){f=criarFolha();f.chave=def.chave}
+    f.f=def.f;f.i=def.i;
+    if(def.chave==='capa'&&!f.el.classList.contains('dura')){f.el.classList.add('dura');f.el.insertAdjacentHTML('beforeend','<i class="bd bC"></i><i class="bd bB"></i><i class="bd bL"></i>')}
+    const hf=`<div class="pg ${def.f.cls||''}">${def.f.html}</div>`;if(f.hf!==hf){f.frente.innerHTML=hf;f.hf=hf}
+    const hv=def.v?`<div class="pg ${def.v.cls||''}">${def.v.html}</div>`:'';if(f.hv!==hv){f.verso.innerHTML=hv;f.hv=hv}
+    f.verso.className='face verso'+(def.chave==='capa'?' capaV':'');
+    return f;
+  });
+  por.forEach(f=>f.el.remove());
+  const pi=paginas.findIndex(x=>x.id===atual);
+  if(pi>=0)pos=dupla?(pi?Math.floor(pi/2)+1:0):pi;
+  pos=Math.max(0,Math.min(pos,folhas.length-1));
+  ang=folhas.map((f,k)=>antigo.has(f.chave)?antigo.get(f.chave):(k<pos?180:0));
+  $('nomes').textContent=`${cfg.n1} & ${cfg.n2}`;
+  rotulos();aplicar();
+}
+function curva(p,parada,dura){
+  if(!dura)return parada?.5-.5*Math.cos(Math.PI*p):1-(1-p)**2.2; // página: leve, pousa sem bater
+  if(p>.85)return 1-.014*Math.sin(Math.PI*(p-.85)/.15); // capa: bate e volta
+  const q=p/.85;
+  if(!parada)return 1-(1-q)**2.4;
+  return q<.55?.5*(q/.55)**2.6:1-.5*((1-q)/.45)**2.13;
+}
+function animar(k,para,dur){
+  const de=ang[k];
+  return new Promise(ok=>{
+    if(reduzido||Math.abs(para-de)<1){ang[k]=para;aplicar();ok();return}
+    const dura=folhas[k].chave==='capa';
+    const d=Math.max(dura?520:360,dur*(dura?1:.66)*Math.abs(para-de)/180), t0=performance.now();
+    movendo=k;montarDobra(folhas[k]);aplicar();
+    const passo=t=>{
+      const p=Math.min(1,(t-t0)/d), e=curva(p,de<1||de>179,dura);
+      ang[k]=de+(para-de)*e;aplicar();
+      if(p<1)requestAnimationFrame(passo);else{movendo=-1;desmontarDobra(folhas[k]);aplicar();ok()}
+    };
+    requestAnimationFrame(passo);
+  });
+}
+async function ir(n){
+  if(ocupado)return;
+  const alvo=Math.max(0,Math.min(pos+n,folhas.length-1));if(alvo===pos)return;
+  ocupado=true;const dur=Math.abs(alvo-pos)>1?850:1550;
+  while(pos!==alvo){
+    if(alvo>pos){const k=pos;pos++;rotulos();await animar(k,180,dur)}
+    else{pos--;rotulos();await animar(pos,0,dur)}
+  }
+  ocupado=false;aplicar();
+}
+const irPara=id=>{
+  const i=paginas.findIndex(x=>x.id===id);if(i<0)return;
+  ir((dupla?(i?Math.floor(i/2)+1:0):i)-pos);
+};
+
+/* ---------- ampliar: fotos, céu e lua em tela cheia, com zoom e arrastar ---------- */
+const zv=$('zoom'), zq=$('zq'), ZMAX=6, zp=new Map();
+let zs={s:1,x:0,y:0}, zDentro=false, zFoco=null, zMoveu=false, zToque=0, zDist=0;
+function zAplicar(){
+  const mx=Math.max(0,(zq.offsetWidth*zs.s-zv.clientWidth)/2)+40, my=Math.max(0,(zq.offsetHeight*zs.s-zv.clientHeight)/2)+40;
+  if(zs.s<=1.001){zs.x=zs.y=0}else{zs.x=Math.max(-mx,Math.min(mx,zs.x));zs.y=Math.max(-my,Math.min(my,zs.y))}
+  zq.style.transform=`translate(${zs.x}px,${zs.y}px) scale(${zs.s})`;
+  $('zMenos').disabled=zs.s<=1.001;$('zMais').disabled=zs.s>=ZMAX-.001;
+}
+function zoomPara(s,cx,cy){ // aproxima mantendo parado o ponto sob o dedo ou o mouse
+  s=Math.max(1,Math.min(ZMAX,s));const ox=cx-zv.clientWidth/2, oy=cy-zv.clientHeight/2, k=s/zs.s;
+  zs.x=ox-(ox-zs.x)*k;zs.y=oy-(oy-zs.y)*k;zs.s=s;zAplicar();
+}
+function ampliar(alvo){
+  let no;
+  if(alvo.tagName==='IMG'){no=new Image();no.src=alvo.currentSrc||alvo.src;no.alt=alvo.alt||'';no.className=alvo.className;no.draggable=false}
+  else{const d=document.createElement('div');d.innerHTML=alvo.outerHTML;no=d.firstElementChild;no.removeAttribute('style')}
+  zFoco=document.activeElement;zq.replaceChildren(no);zs={s:1,x:0,y:0};zv.hidden=false;zAplicar();$('zFecha').focus();
+  if(alvo.dataset.fase){ // a lua é redesenhada em alta resolução para aguentar o zoom
+    $('zmsg').textContent='Deixando a lua mais nítida…';
+    setTimeout(()=>{const url=desenharLua(+alvo.dataset.fase,840,1120);if(!zv.hidden&&zq.firstChild===no)no.src=url;$('zmsg').textContent=''},60);
+  }
+}
+function fecharZoom(){zv.hidden=true;zq.replaceChildren();zp.clear();$('zmsg').textContent='';try{zFoco?.focus()}catch{}}
+function zTecla(e){
+  const passo=60;
+  if(e.key==='Escape')fecharZoom();
+  else if(e.key==='+'||e.key==='=')zoomPara(zs.s*1.4,zv.clientWidth/2,zv.clientHeight/2);
+  else if(e.key==='-')zoomPara(zs.s/1.4,zv.clientWidth/2,zv.clientHeight/2);
+  else if(e.key==='ArrowLeft'){zs.x+=passo;zAplicar()}
+  else if(e.key==='ArrowRight'){zs.x-=passo;zAplicar()}
+  else if(e.key==='ArrowUp'){zs.y+=passo;zAplicar()}
+  else if(e.key==='ArrowDown'){zs.y-=passo;zAplicar()}
+}
+$('zFecha').onclick=fecharZoom;
+$('zMais').onclick=()=>zoomPara(zs.s*1.5,zv.clientWidth/2,zv.clientHeight/2);
+$('zMenos').onclick=()=>zoomPara(zs.s/1.5,zv.clientWidth/2,zv.clientHeight/2);
+zv.addEventListener('wheel',e=>{e.preventDefault();zoomPara(zs.s*Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)},{passive:false});
+zv.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  zDentro=!!e.target.closest('#zq');
+  zp.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zv.setPointerCapture(e.pointerId)}catch{}
+  if(zp.size===1)zMoveu=false;
+  if(zp.size===2){const [a,b]=[...zp.values()];zDist=Math.hypot(a.x-b.x,a.y-b.y)}
+});
+zv.addEventListener('pointermove',e=>{
+  const a=zp.get(e.pointerId);if(!a)return;
+  const dx=e.clientX-a.x,dy=e.clientY-a.y;
+  if(zp.size===2){
+    const o=[...zp.entries()].find(([id])=>id!==e.pointerId)[1], antes=zDist, d=Math.hypot(e.clientX-o.x,e.clientY-o.y);
+    a.x=e.clientX;a.y=e.clientY;zDist=d;zMoveu=true;
+    if(antes>0)zoomPara(zs.s*d/antes,(e.clientX+o.x)/2,(e.clientY+o.y)/2);
+  }else{
+    a.x=e.clientX;a.y=e.clientY;
+    if(Math.abs(dx)+Math.abs(dy)>0){if(zs.s>1.001){zs.x+=dx;zs.y+=dy;zAplicar()}if(Math.hypot(dx,dy)>2)zMoveu=true}
+  }
+});
+function zSolta(e){
+  if(!zp.has(e.pointerId))return;
+  zp.delete(e.pointerId);
+  if(zp.size||zMoveu||e.type==='pointercancel')return;
+  const agora=performance.now();
+  if(agora-zToque<320){zToque=0;zoomPara(zs.s>1.5?1:2.6,e.clientX,e.clientY)} // toque duplo aproxima ou volta
+  else{zToque=agora;if(!zDentro)setTimeout(()=>{if(zToque===agora&&zs.s<=1.001&&!zv.hidden)fecharZoom()},330)}
+}
+zv.addEventListener('pointerup',zSolta);zv.addEventListener('pointercancel',zSolta);
+$('livro').addEventListener('click',e=>{
+  if(!pos)return;
+  const alvo=e.target.closest('.polaroid img,.tira img,.pg.ceu svg,img.lua');
+  if(alvo&&!e.target.closest('button'))ampliar(alvo);
+});
+
+/* ---------- ações ---------- */
+const tentar=async f=>{try{await f()}catch{$('aviso').textContent='Não deu para salvar. Tente de novo.'}};
+$('bAnt').onclick=()=>ir(-1);$('bProx').onclick=()=>ir(1);
+addEventListener('keydown',e=>{if(!$('zoom').hidden){zTecla(e);return}if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowLeft')ir(-1);if(e.key==='ArrowRight')ir(1)});
+const cena=$('cena'), controle='button,input,select,textarea,a,label';
+cena.addEventListener('click',e=>{if(semClique){e.stopPropagation();e.preventDefault()}},true);
+cena.addEventListener('pointerdown',e=>{
+  if(ocupado||e.button>0||e.target.closest(controle))return;
+  arrasto={x:e.clientX,y:e.clientY,id:e.pointerId,dir:0,k:-1,v:0,ult:e.clientX,tu:performance.now()};
+});
+cena.addEventListener('pointermove',e=>{
+  const a=arrasto;if(!a||e.pointerId!==a.id)return;
+  const dx=e.clientX-a.x,dy=e.clientY-a.y;
+  if(!a.dir){
+    if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;
+    a.dir=dx<0?1:-1; // 1 avança, -1 volta
+    if((a.dir>0&&pos>=folhas.length-1)||(a.dir<0&&pos<=0)){arrasto=null;return}
+    a.k=a.dir>0?pos:pos-1;a.x=e.clientX;semClique=true;movendo=a.k;montarDobra(folhas[a.k]);
+    try{cena.setPointerCapture(e.pointerId)}catch{}
+    return;
+  }
+  const p=Math.max(0,Math.min(1,(e.clientX-a.x)*-a.dir/($('livro').offsetWidth*.85)));
+  ang[a.k]=a.dir>0?p*180:180-p*180;
+  const agora=performance.now();a.v=.6*a.v+.4*(e.clientX-a.ult)/Math.max(1,agora-a.tu);a.ult=e.clientX;a.tu=agora;
+  aplicar();
+});
+async function soltar(e,cancelou){
+  const a=arrasto;if(!a||e.pointerId!==a.id)return;arrasto=null;
+  if(!a.dir){if(!cancelou&&pos===0&&!ocupado&&e.target.closest('#livro')&&!e.target.closest(controle))ir(1);return}
+  const p=a.dir>0?ang[a.k]/180:1-ang[a.k]/180, vai=!cancelou&&(p>.32||(a.v*-a.dir>.45&&p>.04));
+  setTimeout(()=>{semClique=false},60);
+  ocupado=true;
+  if(vai){a.dir>0?pos++:pos--;rotulos();await animar(a.k,a.dir>0?180:0,650)}
+  else await animar(a.k,a.dir>0?0:180,450);
+  movendo=-1;desmontarDobra(folhas[a.k]);ocupado=false;aplicar();
+}
+cena.addEventListener('pointerup',e=>soltar(e,false));
+cena.addEventListener('pointercancel',e=>soltar(e,true));
+$('livro').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=itens.find(x=>x.id===(b.dataset.id||b.dataset.apagar));if(!i)return;
+  const {id,...v}=i;
+  if(b.dataset.curtir)tentar(()=>loja.put(id,{...v,curtidas:{...v.curtidas,[b.dataset.curtir]:!v.curtidas?.[b.dataset.curtir]}}));
+  else if(b.dataset.apagar){
+    if(!b.dataset.certeza){b.dataset.certeza=1;b.textContent='Apagar mesmo?';return}
+    tentar(()=>loja.del(id));
+  }
+});
+$('livro').addEventListener('change',e=>{
+  const i=itens.find(x=>x.id===e.target.dataset.feito);if(!i)return;
+  const {id,...v}=i;tentar(()=>loja.put(id,{...v,feito:e.target.checked}));
+});
+
+const campos=()=>{
+  const tipo=$('fNovo').elements.tipo.value;
+  document.querySelectorAll('[data-para]').forEach(el=>el.hidden=!el.dataset.para.includes(tipo));
+  $('rData').textContent=tipo==='carta'?'Pode abrir a partir de':'Data';
+};
+$('fNovo').addEventListener('change',e=>{if(e.target.name==='tipo')campos()});
+$('bNovo').onclick=()=>{
+  $('fNovo').reset();$('erro').textContent='';$('data').value=iso(new Date());
+  const eu=ler('album-eu')==='n2'?'n2':'n1';
+  $('quem').innerHTML=['n1','n2'].map(q=>`<label><input type="radio" name="autor" value="${q}" ${q===eu?'checked':''}> ${nome(q)}</label>`).join('');
+  campos();$('dNovo').showModal();
+};
+$('bAjustes').onclick=()=>{
+  $('fAjustes').reset();$('erro2').textContent='';
+  ['n1','n2','inicio','hora','frase'].forEach(k=>$(k).value=cfg[k]);
+  $('cidade').innerHTML=Object.keys(CIDADES).map(c=>`<option>${c}</option>`).join('');$('cidade').value=cfg.cidade;
+  $('dAjustes').showModal();
+};
+document.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+async function enviar(form,erro,f){
+  const b=form.querySelector('[type=submit]');b.disabled=true;erro.textContent='Salvando…';
+  try{await f();erro.textContent='';form.closest('dialog').close()}
+  catch{erro.textContent='Não deu para salvar. Se for foto, tente uma em JPG ou PNG.'}
+  b.disabled=false;
+}
+$('fNovo').onsubmit=e=>{e.preventDefault();enviar($('fNovo'),$('erro'),async()=>{
+  const el=$('fNovo').elements,tipo=el.tipo.value,arq=$('foto').files[0];
+  const v={tipo,titulo:$('titulo').value.trim(),autor:el.autor.value,criado:Date.now()};
+  if(tipo!=='plano'){v.data=$('data').value;v.texto=$('texto').value.trim()}
+  if(tipo==='memoria'&&arq)v.foto=await prepararFoto(arq);
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  gravar('album-eu',v.autor);
+  await loja.put(id,v);
+  irPara(tipo==='memoria'?id:tipo==='carta'?'cartas':'planos');
+})};
+$('fAjustes').onsubmit=e=>{e.preventDefault();enviar($('fAjustes'),$('erro2'),async()=>{
+  const arq=$('fcapa').files[0];
+  await loja.salvarCfg({n1:$('n1').value.trim(),n2:$('n2').value.trim(),inicio:$('inicio').value,hora:$('hora').value,cidade:$('cidade').value,frase:$('frase').value.trim(),capa:arq?await prepararFoto(arq):cfg.capa||'',exemplo:false});
+})};
+
+/* ---------- início ---------- */
+const botoes=v=>{$('bNovo').hidden=$('bAjustes').hidden=!v};
+ajustar();const ro=new ResizeObserver(ajustar);ro.observe($('cena'));
+botoes(false);desenhar();
+(async()=>{
+  const db=await window.claude?.use?.('db');
+  if(db){
+    const user=await window.claude.use('user');
+    podeEscrever=(await user?.can('data.write'))!==false;
+    envia=await window.claude.use('assets');
+    loja=await lojaNuvem(db);
+  }else loja=await lojaLocal();
+  botoes(podeEscrever);desenhar();
+})();
+}
+</script>
+</body>
+</html>
