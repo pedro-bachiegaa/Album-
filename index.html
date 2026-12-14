@@ -688,9 +688,10 @@ function zSolta(e){
   else{zToque=agora;if(!zDentro)setTimeout(()=>{if(zToque===agora&&zs.s<=1.001&&!zv.hidden)fecharZoom()},330)}
 }
 zv.addEventListener('pointerup',zSolta);zv.addEventListener('pointercancel',zSolta);
+const AMPLIAVEL='.polaroid img,.tira img,.pg.ceu svg,img.lua';
 $('livro').addEventListener('click',e=>{
-  if(!pos)return;
-  const alvo=e.target.closest('.polaroid img,.tira img,.pg.ceu svg,img.lua');
+  const alvo=e.target.closest(AMPLIAVEL);
+  // na capa fechada só a foto amplia; o resto da capa abre o livro
   if(alvo&&!e.target.closest('button'))ampliar(alvo);
 });
 
@@ -722,7 +723,7 @@ cena.addEventListener('pointermove',e=>{
 });
 async function soltar(e,cancelou){
   const a=arrasto;if(!a||e.pointerId!==a.id)return;arrasto=null;
-  if(!a.dir){if(!cancelou&&pos===0&&!ocupado&&e.target.closest('#livro')&&!e.target.closest(controle))ir(1);return}
+  if(!a.dir){if(!cancelou&&pos===0&&!ocupado&&e.target.closest('#livro')&&!e.target.closest(controle+','+AMPLIAVEL))ir(1);return}
   const p=a.dir>0?ang[a.k]/180:1-ang[a.k]/180, vai=!cancelou&&(p>.32||(a.v*-a.dir>.45&&p>.04));
   setTimeout(()=>{semClique=false},60);
   ocupado=true;
